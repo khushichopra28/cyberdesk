@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberDesk | Security Operations</title>
+    <link rel="stylesheets" th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <div>
+                <h2>CyberDesk</h2>
+                <span>SECURITY OPERATIONS</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <p class="nav-heading">WORKSPACE</p>
+
+            <a href="/" class="nav-item active">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+
+            <span class="nav-item disabled">
+                <span class="nav-icon">◈</span>
+                Incidents
+                <small>SOON</small>
+            </span>
+
+            <span class="nav-item disabled">
+                <span class="nav-icon">▣</span>
+                Systems
+                <small>SOON</small>
+            </span>
+
+            <span class="nav-item disabled">
+                <span class="nav-icon">♙</span>
+                Analysts
+                <small>SOON</small>
+            </span>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="environment">
+                <span class="status-dot"></span>
+                Development Environment
+            </div>
+            <p>CyberDesk v1.0</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                Workspace <span>/</span> Dashboard
+            </div>
+
+            <div class="topbar-right">
+                <span class="environment-label">LOCAL DEVELOPMENT</span>
+                <div class="avatar">CD</div>
+            </div>
+        </header>
+
+
+        <section class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">SECURITY OVERVIEW</p>
+                    <h1>Dashboard</h1>
+                    <p class="page-description">
+                        Monitor and manage your organization's security incidents.
+                    </p>
+                </div>
+
+                <button class="primary-button" disabled>
+                    + New Incident
+                </button>
+            </div>
+
+
+            <!-- STATISTICS -->
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span>Total Incidents</span>
+                        <span class="stat-icon blue">▦</span>
+                    </div>
+                    <h2>—</h2>
+                    <p>Awaiting database integration</p>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span>Open Incidents</span>
+                        <span class="stat-icon amber">◷</span>
+                    </div>
+                    <h2>—</h2>
+                    <p>Awaiting database integration</p>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span>Critical Incidents</span>
+                        <span class="stat-icon red">!</span>
+                    </div>
+                    <h2>—</h2>
+                    <p>Awaiting database integration</p>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span>Resolved Incidents</span>
+                        <span class="stat-icon green">✓</span>
+                    </div>
+                    <h2>—</h2>
+                    <p>Awaiting database integration</p>
+                </article>
+
+            </section>
+
+
+            <!-- INCIDENTS TABLE -->
+            <section class="content-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Recent Incidents</h2>
+                        <p>Latest security events recorded in CyberDesk.</p>
+                    </div>
+
+                    <button class="secondary-button" disabled>
+                        View all
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>INCIDENT ID</th>
+                                <th>INCIDENT</th>
+                                <th>AFFECTED SYSTEM</th>
+                                <th>SEVERITY</th>
+                                <th>STATUS</th>
+                                <th>DETECTED</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <div class="empty-icon">▦</div>
+                                    <strong>No incidents to display</strong>
+                                    <p>
+                                        Incident records will appear here
+                                        once they are registered.
+                                    </p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- DATABASE INFORMATION -->
+            <section class="database-panel">
+                <div class="database-icon">DB</div>
+
+                <div class="database-info">
+                    <h3>Database integration</h3>
+                    <p>
+                        CyberDesk is being configured to retrieve
+                        security incident information directly from MySQL.
+                    </p>
+                </div>
+
+                <span class="integration-badge">Integration in progress</span>
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
