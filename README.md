@@ -45,8 +45,6 @@ spring.datasource.password=YOUR_LOCAL_PASSWORD
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 ```
 
-Do not commit `application-local.properties`.
-
 ## Run
 
 ```powershell
