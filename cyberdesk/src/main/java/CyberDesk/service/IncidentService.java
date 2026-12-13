@@ -3,6 +3,7 @@ package CyberDesk.service;
 
 import java.util.List;
 import java.util.Set;
+import CyberDesk.model.LookupOption;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -97,58 +98,67 @@ public class IncidentService {
 
 
     // Validate incident information
-    private void validateIncident(Incident incident) {
+    
+private void validateIncident(Incident incident) {
 
-        if (incident == null) {
-            throw new IllegalArgumentException(
-                "Incident details cannot be empty."
-            );
-        }
-
-        if (isBlank(incident.getTitle())) {
-            throw new IllegalArgumentException(
-                "Incident title is required."
-            );
-        }
-
-        if (isBlank(incident.getDescription())) {
-            throw new IllegalArgumentException(
-                "Incident description is required."
-            );
-        }
-
-        if (isBlank(incident.getIncidentType())) {
-            throw new IllegalArgumentException(
-                "Incident type is required."
-            );
-        }
-
-        if (incident.getSeverity() == null ||
-            !VALID_SEVERITIES.contains(
-                incident.getSeverity().trim().toUpperCase()
-            )) {
-
-            throw new IllegalArgumentException(
-                "Invalid severity. Use LOW, MEDIUM, HIGH or CRITICAL."
-            );
-        }
-
-        if (incident.getSystemId() == null ||
-            incident.getSystemId() <= 0) {
-
-            throw new IllegalArgumentException(
-                "A valid affected system is required."
-            );
-        }
-
-        if (incident.getStatusId() == null ||
-            incident.getStatusId() <= 0) {
-
-            throw new IllegalArgumentException(
-                "A valid incident status is required."
-            );
-        }
+    if (incident == null) {
+        throw new IllegalArgumentException(
+            "Incident details cannot be empty."
+        );
     }
+
+    if (incident.getTitle() == null ||
+        incident.getTitle().isBlank()) {
+        throw new IllegalArgumentException(
+            "Incident title is required."
+        );
+    }
+
+    if (incident.getDescription() == null ||
+        incident.getDescription().isBlank()) {
+        throw new IllegalArgumentException(
+            "Incident description is required."
+        );
+    }
+
+    if (incident.getIncidentType() == null ||
+        incident.getIncidentType().isBlank()) {
+        throw new IllegalArgumentException(
+            "Incident type is required."
+        );
+    }
+
+    if (incident.getSeverity() == null ||
+        !VALID_SEVERITIES.contains(
+            incident.getSeverity().trim().toUpperCase()
+        )) {
+        throw new IllegalArgumentException(
+            "Invalid severity."
+        );
+    }
+
+    if (incident.getSystemId() == null ||
+        !incidentRepository.existsSystem(incident.getSystemId())) {
+        throw new IllegalArgumentException(
+            "Selected system does not exist."
+        );
+    }
+
+    if (incident.getAssignedTo() != null &&
+        !incidentRepository.existsActiveUser(incident.getAssignedTo())) {
+        throw new IllegalArgumentException(
+            "Selected analyst does not exist or is inactive."
+        );
+    }
+
+    if (incident.getStatusId() == null ||
+        !incidentRepository.existsStatus(incident.getStatusId())) {
+        throw new IllegalArgumentException(
+            "Selected status does not exist."
+        );
+    }
+}
+
 
 
     // Validate incident ID
@@ -166,4 +176,19 @@ public class IncidentService {
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
     }
+
+
+    public List<LookupOption> getSystems() {
+        return incidentRepository.findSystems();
+    }
+
+    public List<LookupOption> getActiveUsers() {
+        return incidentRepository.findActiveUsers();
+    }
+
+    public List<LookupOption> getStatuses() {
+        return incidentRepository.findStatuses();
+    }
+
+    
 }

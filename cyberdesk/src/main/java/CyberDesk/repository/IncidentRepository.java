@@ -2,6 +2,7 @@
 package CyberDesk.repository;
 
 import CyberDesk.model.Incident;
+import CyberDesk.model.LookupOption;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -193,4 +194,92 @@ public class IncidentRepository {
 
         return incident;
     }
+
+
+    // Retrieve monitored systems
+    public List<LookupOption> findSystems() {
+
+        String sql = """
+            SELECT system_id, hostname
+            FROM systems
+            ORDER BY hostname
+            """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) ->
+            new LookupOption(
+                rs.getLong("system_id"),
+                rs.getString("hostname")
+            )
+        );
+    }
+
+    // Retrieve active analysts
+    public List<LookupOption> findActiveUsers() {
+
+        String sql = """
+            SELECT user_id, full_name
+            FROM users
+            WHERE is_active = TRUE
+            ORDER BY full_name
+            """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) ->
+            new LookupOption(
+                rs.getLong("user_id"),
+                rs.getString("full_name")
+            )
+        );
+    }
+
+    // Retrieve incident statuses
+    public List<LookupOption> findStatuses() {
+
+        String sql = """
+            SELECT status_id, status_name
+            FROM incident_status
+            ORDER BY status_id
+            """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) ->
+            new LookupOption(
+                rs.getLong("status_id"),
+                rs.getString("status_name")
+            )
+        );
+    }
+
+    // Validate system selection
+    public boolean existsSystem(Long id) {
+        Integer count = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM systems WHERE system_id = ?",
+            Integer.class,
+            id
+        );
+
+        return count != null && count > 0;
+    }
+
+    // Validate analyst selection
+    public boolean existsActiveUser(Long id) {
+        Integer count = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM users WHERE user_id = ? AND is_active = TRUE",
+            Integer.class,
+            id
+        );
+
+        return count != null && count > 0;
+    }
+
+    // Validate status selection
+    public boolean existsStatus(Long id) {
+        Integer count = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM incident_status WHERE status_id = ?",
+            Integer.class,
+            id
+        );
+
+        return count != null && count > 0;
+    }
+
+    
 }
