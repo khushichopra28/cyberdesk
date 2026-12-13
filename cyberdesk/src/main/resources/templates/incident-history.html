@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CyberDesk | Incident History</title><link rel="stylesheet" th:href="@{/css/dashboard.css}"></head>
+<body><div class="app-layout"><aside class="sidebar"><div class="brand"><div class="brand-icon">C</div><div><h2>CyberDesk</h2><span>SECURITY OPERATIONS</span></div></div></aside>
+<main class="main-content"><header class="topbar"><div class="breadcrumb"><a href="/incidents">Incidents</a><span>/</span>History</div></header>
+<section class="page-content"><div class="page-heading"><div><p class="eyebrow">INCIDENT TRACKING</p><h1 th:text="'Incident #' + ${incident.incidentId} + ' History'">Incident History</h1></div><a href="/incidents" class="secondary-button">Back</a></div>
+<section class="content-panel"><div class="table-wrapper"><table><thead><tr><th>DATE</th><th>PREVIOUS STATUS</th><th>NEW STATUS</th><th>CHANGED BY</th><th>NOTES</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(history)}"><td colspan="5" class="empty-state"><strong>No status history</strong></td></tr>
+<tr th:each="entry : ${history}"><td th:text="${entry.changedAt}">Date</td><td th:text="${entry.previousStatus == null ? 'Initial' : entry.previousStatus}">Open</td><td th:text="${entry.newStatus}">Investigating</td><td th:text="${entry.changedBy == null ? 'System' : entry.changedBy}">Analyst</td><td th:text="${entry.notes}">Notes</td></tr>
+</tbody></table></div></section></section></main></div></body></html>

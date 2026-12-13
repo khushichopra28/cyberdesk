@@ -3,6 +3,7 @@ package CyberDesk.repository;
 
 import CyberDesk.model.Incident;
 import CyberDesk.model.LookupOption;
+import CyberDesk.model.IncidentHistory;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -17,6 +18,7 @@ import java.sql.Types;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.ArrayList;
 
 @Repository
 public class IncidentRepository {
@@ -33,8 +35,8 @@ public class IncidentRepository {
         String sql = """
             INSERT INTO incidents
             (title, description, incident_type, severity,
-             system_id, assigned_to, status_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+                 system_id, assigned_to, status_id, detected_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP))
             """;
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -57,6 +59,11 @@ public class IncidentRepository {
             }
 
             ps.setLong(7, incident.getStatusId());
+            if (incident.getDetectedAt() == null) {
+                ps.setNull(8, Types.TIMESTAMP);
+            } else {
+                ps.setTimestamp(8, java.sql.Timestamp.valueOf(incident.getDetectedAt()));
+            }
 
             return ps;
         }, keyHolder);
@@ -75,14 +82,43 @@ public class IncidentRepository {
 
     // 2. SELECT: Retrieve all incidents
     public List<Incident> findAll() {
+        return findFiltered(null, null, null, null, null);
+    }
 
-        String sql = """
-            SELECT *
-            FROM incidents
-            ORDER BY detected_at DESC
-            """;
+    public List<Incident> findFiltered(String search, String severity, Long statusId, String incidentType, String systemSearch) {
+        StringBuilder sql = new StringBuilder("""
+            SELECT i.*, s.hostname AS system_name, u.full_name AS assigned_name,
+                   ist.status_name
+            FROM incidents i
+            JOIN systems s ON s.system_id = i.system_id
+            LEFT JOIN users u ON u.user_id = i.assigned_to
+            JOIN incident_status ist ON ist.status_id = i.status_id
+            WHERE 1=1
+            """);
+        List<Object> args = new ArrayList<>();
+        if (search != null && !search.isBlank()) {
+            sql.append(" AND i.title LIKE ?");
+            args.add("%" + search.trim() + "%");
+        }
+        if (severity != null && !severity.isBlank()) {
+            sql.append(" AND i.severity = ?");
+            args.add(severity.trim().toUpperCase());
+        }
+        if (statusId != null) {
+            sql.append(" AND i.status_id = ?");
+            args.add(statusId);
+        }
+        if (incidentType != null && !incidentType.isBlank()) {
+            sql.append(" AND i.incident_type LIKE ?");
+            args.add("%" + incidentType.trim() + "%");
+        }
+        if (systemSearch != null && !systemSearch.isBlank()) {
+            sql.append(" AND s.hostname LIKE ?");
+            args.add("%" + systemSearch.trim() + "%");
+        }
+        sql.append(" ORDER BY i.detected_at DESC");
 
-        return jdbcTemplate.query(sql, this::mapRow);
+        return jdbcTemplate.query(sql.toString(), this::mapRow, args.toArray());
     }
 
 
@@ -90,9 +126,13 @@ public class IncidentRepository {
     public Optional<Incident> findById(Long id) {
 
         String sql = """
-            SELECT *
-            FROM incidents
-            WHERE incident_id = ?
+            SELECT i.*, s.hostname AS system_name, u.full_name AS assigned_name,
+                   ist.status_name
+            FROM incidents i
+            JOIN systems s ON s.system_id = i.system_id
+            LEFT JOIN users u ON u.user_id = i.assigned_to
+            JOIN incident_status ist ON ist.status_id = i.status_id
+            WHERE i.incident_id = ?
             """;
 
         List<Incident> results = jdbcTemplate.query(
@@ -116,21 +156,26 @@ public class IncidentRepository {
                 severity = ?,
                 system_id = ?,
                 assigned_to = ?,
-                status_id = ?
+                status_id = ?,
+                detected_at = COALESCE(?, detected_at)
             WHERE incident_id = ?
             """;
 
-        int rowsAffected = jdbcTemplate.update(
-            sql,
-            incident.getTitle(),
-            incident.getDescription(),
-            incident.getIncidentType(),
-            incident.getSeverity(),
-            incident.getSystemId(),
-            incident.getAssignedTo(),
-            incident.getStatusId(),
-            incident.getIncidentId()
-        );
+        int rowsAffected = jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setString(1, incident.getTitle());
+            ps.setString(2, incident.getDescription());
+            ps.setString(3, incident.getIncidentType());
+            ps.setString(4, incident.getSeverity());
+            ps.setLong(5, incident.getSystemId());
+            if (incident.getAssignedTo() == null) ps.setNull(6, Types.BIGINT);
+            else ps.setLong(6, incident.getAssignedTo());
+            ps.setLong(7, incident.getStatusId());
+            if (incident.getDetectedAt() == null) ps.setNull(8, Types.TIMESTAMP);
+            else ps.setTimestamp(8, java.sql.Timestamp.valueOf(incident.getDetectedAt()));
+            ps.setLong(9, incident.getIncidentId());
+            return ps;
+        });
 
         return rowsAffected > 0;
     }
@@ -147,6 +192,49 @@ public class IncidentRepository {
         int rowsAffected = jdbcTemplate.update(sql, id);
 
         return rowsAffected > 0;
+    }
+
+    public void insertHistory(Long incidentId, Long previousStatusId, Long newStatusId,
+                              Long changedBy, String notes) {
+        jdbcTemplate.update("""
+            INSERT INTO incident_history
+            (incident_id, previous_status_id, new_status_id, changed_by, notes)
+            VALUES (?, ?, ?, ?, ?)
+            """, incidentId, previousStatusId, newStatusId,
+            changedBy, notes == null || notes.isBlank() ? "Status updated" : notes);
+    }
+
+    public Long getStatusId(Long incidentId) {
+        return jdbcTemplate.queryForObject(
+            "SELECT status_id FROM incidents WHERE incident_id = ?", Long.class, incidentId);
+    }
+
+    public List<IncidentHistory> findHistory(Long incidentId) {
+        String sql = """
+            SELECT h.history_id, h.incident_id,
+                   ps.status_name AS previous_status,
+                   ns.status_name AS new_status,
+                   u.full_name AS changed_by, h.notes, h.changed_at
+            FROM incident_history h
+            JOIN incident_status ns ON ns.status_id = h.new_status_id
+            LEFT JOIN incident_status ps ON ps.status_id = h.previous_status_id
+            LEFT JOIN users u ON u.user_id = h.changed_by
+            WHERE h.incident_id = ?
+            ORDER BY h.changed_at DESC
+            """;
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            IncidentHistory history = new IncidentHistory();
+            history.setHistoryId(rs.getLong("history_id"));
+            history.setIncidentId(rs.getLong("incident_id"));
+            history.setPreviousStatus(rs.getString("previous_status"));
+            history.setNewStatus(rs.getString("new_status"));
+            history.setChangedBy(rs.getString("changed_by"));
+            history.setNotes(rs.getString("notes"));
+            if (rs.getTimestamp("changed_at") != null) {
+                history.setChangedAt(rs.getTimestamp("changed_at").toLocalDateTime());
+            }
+            return history;
+        }, incidentId);
     }
 
 
@@ -173,6 +261,9 @@ public class IncidentRepository {
         }
 
         incident.setStatusId(rs.getLong("status_id"));
+        incident.setSystemName(rs.getString("system_name"));
+        incident.setAssignedName(rs.getString("assigned_name"));
+        incident.setStatusName(rs.getString("status_name"));
 
         if (rs.getTimestamp("detected_at") != null) {
             incident.setDetectedAt(

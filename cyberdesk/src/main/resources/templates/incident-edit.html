@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberDesk | Edit Incident</title><link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body><div class="app-layout">
+<aside class="sidebar"><div class="brand"><div class="brand-icon">C</div><div><h2>CyberDesk</h2><span>SECURITY OPERATIONS</span></div></div>
+<div class="nav-section"><p class="nav-heading">WORKSPACE</p>
+<a href="/" class="nav-item"><span class="nav-icon">▦</span>Dashboard</a>
+<a href="/incidents" class="nav-item active"><span class="nav-icon">◈</span>Incidents</a>
+<a href="/systems" class="nav-item"><span class="nav-icon">▣</span>Systems</a>
+<a href="/analysts" class="nav-item"><span class="nav-icon">♙</span>Analysts</a></div></aside>
+<main class="main-content"><header class="topbar"><div class="breadcrumb"><a href="/incidents">Incidents</a><span>/</span>Edit Incident</div></header>
+<section class="page-content"><div class="page-heading"><div><p class="eyebrow">SECURITY OPERATIONS</p><h1>Edit Incident</h1></div>
+<a href="/incidents" class="secondary-button">Back to Incidents</a></div>
+<section class="form-panel"><form th:action="@{/incidents/{id}/edit(id=${incident.incidentId})}" th:object="${incident}" method="post">
+<div class="form-error" th:if="${errorMessage}" th:text="${errorMessage}"></div><div class="form-grid">
+<div class="form-group full-width"><label for="title">Incident Title *</label><input id="title" th:field="*{title}" required></div>
+<div class="form-group"><label for="incidentType">Incident Type *</label><input id="incidentType" th:field="*{incidentType}" required></div>
+<div class="form-group"><label for="severity">Severity *</label><select id="severity" th:field="*{severity}" required><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="CRITICAL">Critical</option></select></div>
+<div class="form-group"><label for="systemId">Affected System *</label><select id="systemId" th:field="*{systemId}" required><option th:each="system : ${systems}" th:value="${system.id}" th:text="${system.label}"></option></select></div>
+<div class="form-group"><label for="assignedTo">Assigned Analyst</label><select id="assignedTo" th:field="*{assignedTo}"><option value="">Unassigned</option><option th:each="analyst : ${analysts}" th:value="${analyst.id}" th:text="${analyst.label}"></option></select></div>
+<div class="form-group"><label for="statusId">Status *</label><select id="statusId" th:field="*{statusId}" required><option th:each="status : ${statuses}" th:value="${status.id}" th:text="${status.label}"></option></select></div>
+<div class="form-group"><label for="detectedAt">Detected At</label><input id="detectedAt" type="datetime-local" th:field="*{detectedAt}"></div>
+<div class="form-group full-width"><label for="description">Description *</label><textarea id="description" th:field="*{description}" rows="5" required></textarea></div>
+</div><div class="form-actions"><a href="/incidents" class="secondary-button">Cancel</a><button type="submit" class="primary-button">Save Changes</button></div></form></section></section></main></div></body></html>

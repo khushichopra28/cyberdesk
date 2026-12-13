@@ -35,17 +35,15 @@
     <span class="nav-icon">◈</span>
     Incidents
 </a>
-            <span class="nav-item disabled">
+            <a href="/systems" class="nav-item">
                 <span class="nav-icon">▣</span>
                 Systems
-                <small>SOON</small>
-            </span>
+            </a>
 
-            <span class="nav-item disabled">
+            <a href="/analysts" class="nav-item">
                 <span class="nav-icon">♙</span>
                 Analysts
-                <small>SOON</small>
-            </span>
+            </a>
         </div>
 
         <div class="sidebar-bottom">
@@ -96,8 +94,8 @@
                         <span>Total Incidents</span>
                         <span class="stat-icon blue">▦</span>
                     </div>
-                    <h2>—</h2>
-                    <p>Awaiting database integration</p>
+                    <h2 th:text="${stats.total}">0</h2>
+                    <p>Recorded incidents</p>
                 </article>
 
                 <article class="stat-card">
@@ -105,8 +103,8 @@
                         <span>Open Incidents</span>
                         <span class="stat-icon amber">◷</span>
                     </div>
-                    <h2>—</h2>
-                    <p>Awaiting database integration</p>
+                    <h2 th:text="${stats.open}">0</h2>
+                    <p>Currently open</p>
                 </article>
 
                 <article class="stat-card">
@@ -114,8 +112,8 @@
                         <span>Critical Incidents</span>
                         <span class="stat-icon red">!</span>
                     </div>
-                    <h2>—</h2>
-                    <p>Awaiting database integration</p>
+                    <h2 th:text="${stats.critical}">0</h2>
+                    <p>Require immediate review</p>
                 </article>
 
                 <article class="stat-card">
@@ -123,8 +121,8 @@
                         <span>Resolved Incidents</span>
                         <span class="stat-icon green">✓</span>
                     </div>
-                    <h2>—</h2>
-                    <p>Awaiting database integration</p>
+                    <h2 th:text="${stats.resolved}">0</h2>
+                    <p>Successfully resolved</p>
                 </article>
 
             </section>
@@ -139,22 +137,30 @@
                         <p>Latest security events recorded in CyberDesk.</p>
                     </div>
 
-                    <button class="secondary-button" disabled>
+                    <a href="/incidents" class="secondary-button">
                         View all
-                    </button>
+                    </a>
                 </div>
 
                 <div class="table-wrapper">
 
                     <table>
                         <thead>
-                            <tr>
+                            <tr th:if="${#lists.isEmpty(recentIncidents)}">
                                 <th>INCIDENT ID</th>
                                 <th>INCIDENT</th>
                                 <th>AFFECTED SYSTEM</th>
                                 <th>SEVERITY</th>
                                 <th>STATUS</th>
                                 <th>DETECTED</th>
+                            </tr>
+                            <tr th:each="incident : ${recentIncidents}">
+                                <td class="incident-id" th:text="'#' + ${incident.incidentId}">#1</td>
+                                <td class="incident-title" th:text="${incident.title}">Incident</td>
+                                <td th:text="${incident.systemName}">System</td>
+                                <td><span th:class="${'badge severity-' + #strings.toLowerCase(incident.severity)}" th:text="${incident.severity}">HIGH</span></td>
+                                <td><span th:text="${incident.statusName}" th:class="${incident.statusName == 'Open' ? 'badge status-open' : (incident.statusName == 'Investigating' ? 'badge status-investigating' : 'badge status-resolved')}">Open</span></td>
+                                <td th:text="${incident.detectedAt}">Date</td>
                             </tr>
                         </thead>
 
@@ -176,6 +182,28 @@
 
             </section>
 
+            <section class="distribution-grid">
+                <article class="content-panel">
+                    <div class="panel-header"><div><h2>Severity distribution</h2><p>Incidents by severity</p></div></div>
+                    <div class="distribution-list">
+                        <div th:each="item : ${severityDistribution}">
+                            <span th:text="${item[0]}">HIGH</span>
+                            <strong th:text="${item[1]}">0</strong>
+                        </div>
+                        <div th:if="${#lists.isEmpty(severityDistribution)}" class="empty-inline">No severity data</div>
+                    </div>
+                </article>
+                <article class="content-panel">
+                    <div class="panel-header"><div><h2>Status distribution</h2><p>Incidents by status</p></div></div>
+                    <div class="distribution-list">
+                        <div th:each="item : ${statusDistribution}">
+                            <span th:text="${item[0]}">Open</span>
+                            <strong th:text="${item[1]}">0</strong>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
 
             <!-- DATABASE INFORMATION -->
             <section class="database-panel">
@@ -184,8 +212,7 @@
                 <div class="database-info">
                     <h3>Database integration</h3>
                     <p>
-                        CyberDesk is being configured to retrieve
-                        security incident information directly from MySQL.
+                        CyberDesk retrieves security incident information directly from MySQL.
                     </p>
                 </div>
 

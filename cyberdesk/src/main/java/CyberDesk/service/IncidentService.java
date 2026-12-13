@@ -4,6 +4,7 @@ package CyberDesk.service;
 import java.util.List;
 import java.util.Set;
 import CyberDesk.model.LookupOption;
+import CyberDesk.model.IncidentHistory;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,8 +31,11 @@ public class IncidentService {
     public Long createIncident(Incident incident) {
 
         validateIncident(incident);
-
-        return incidentRepository.save(incident);
+        incident.setSeverity(incident.getSeverity().trim().toUpperCase());
+        Long incidentId = incidentRepository.save(incident);
+        incidentRepository.insertHistory(incidentId, null, incident.getStatusId(),
+                incident.getAssignedTo(), "Initial incident registration");
+        return incidentId;
     }
 
 
@@ -64,9 +68,10 @@ public class IncidentService {
         validateIncident(incident);
 
         // Check whether the incident exists
-        getIncidentById(id);
+        Incident existing = getIncidentById(id);
 
         incident.setIncidentId(id);
+        incident.setSeverity(incident.getSeverity().trim().toUpperCase());
 
         boolean updated = incidentRepository.update(incident);
 
@@ -74,6 +79,11 @@ public class IncidentService {
             throw new IllegalStateException(
                 "Unable to update incident with ID: " + id
             );
+        }
+
+        if (!existing.getStatusId().equals(incident.getStatusId())) {
+            incidentRepository.insertHistory(id, existing.getStatusId(), incident.getStatusId(),
+                    incident.getAssignedTo(), "Incident status changed");
         }
     }
 
@@ -188,6 +198,17 @@ private void validateIncident(Incident incident) {
 
     public List<LookupOption> getStatuses() {
         return incidentRepository.findStatuses();
+    }
+
+    public List<Incident> searchIncidents(String search, String severity, Long statusId,
+                                          String incidentType, String systemSearch) {
+        return incidentRepository.findFiltered(search, severity, statusId, incidentType, systemSearch);
+    }
+
+    public List<IncidentHistory> getHistory(Long incidentId) {
+        validateId(incidentId);
+        getIncidentById(incidentId);
+        return incidentRepository.findHistory(incidentId);
     }
 
     

@@ -18,6 +18,9 @@ public class Incident {
     private LocalDateTime detectedAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String systemName;
+    private String assignedName;
+    private String statusName;
 
     // Default constructor
     public Incident() {
@@ -112,4 +115,11 @@ public class Incident {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public String getSystemName() { return systemName; }
+    public void setSystemName(String systemName) { this.systemName = systemName; }
+    public String getAssignedName() { return assignedName; }
+    public void setAssignedName(String assignedName) { this.assignedName = assignedName; }
+    public String getStatusName() { return statusName; }
+    public void setStatusName(String statusName) { this.statusName = statusName; }
 }

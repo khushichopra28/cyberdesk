@@ -747,6 +747,83 @@ td {
     font-weight: 600;
 }
 
+.distribution-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.distribution-list {
+    padding: 10px 22px 18px;
+}
+
+.distribution-list div {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #E2E8F0;
+    color: #64748B;
+}
+
+.distribution-list div:last-child {
+    border-bottom: none;
+}
+
+.distribution-list strong {
+    color: #172033;
+}
+
+.filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: -10px 0 22px;
+    padding: 16px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+}
+
+.filter-panel input,
+.filter-panel select {
+    min-width: 150px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 9px 10px;
+    background: #FFFFFF;
+    color: #172033;
+}
+
+.filter-panel .secondary-button {
+    text-decoration: none;
+}
+
+.row-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.row-actions a {
+    color: #2563EB;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.row-actions form {
+    display: inline;
+}
+
+.link-danger {
+    border: none;
+    background: transparent;
+    color: #B91C1C;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
 @media (max-width: 650px) {
     .form-grid {
         grid-template-columns: 1fr;
@@ -759,5 +836,14 @@ td {
 
     .form-actions {
         padding: 16px 18px;
+    }
+
+    .distribution-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-panel input,
+    .filter-panel select {
+        width: 100%;
     }
 }

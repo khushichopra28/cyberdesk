@@ -35,17 +35,15 @@
                 Incidents
             </a>
 
-            <span class="nav-item disabled">
+            <a href="/systems" class="nav-item">
                 <span class="nav-icon">▣</span>
                 Systems
-                <small>SOON</small>
-            </span>
+            </a>
 
-            <span class="nav-item disabled">
+            <a href="/analysts" class="nav-item">
                 <span class="nav-icon">♙</span>
                 Analysts
-                <small>SOON</small>
-            </span>
+            </a>
         </div>
 
         <div class="sidebar-bottom">
@@ -85,13 +83,35 @@
                     </p>
                 </div>
 
-                <<a href="/incidents/new" class="primary-button">
+                <a href="/incidents/new" class="primary-button">
     + New Incident
 </a>
 <div class="notice-success"
      th:if="${successMessage}"
      th:text="${successMessage}">
 </div>
+<div class="form-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+            </div>
+
+            <form class="filter-panel" action="/incidents" method="get">
+                <input type="text" name="search" placeholder="Incident title" th:value="${filters.search}">
+                <input type="text" name="incidentType" placeholder="Incident type" th:value="${filters.incidentType}">
+                <input type="text" name="systemSearch" placeholder="System hostname" th:value="${filters.systemSearch}">
+                <select name="severity">
+                    <option value="">All severities</option>
+                    <option value="LOW" th:selected="${filters.severity == 'LOW'}">Low</option>
+                    <option value="MEDIUM" th:selected="${filters.severity == 'MEDIUM'}">Medium</option>
+                    <option value="HIGH" th:selected="${filters.severity == 'HIGH'}">High</option>
+                    <option value="CRITICAL" th:selected="${filters.severity == 'CRITICAL'}">Critical</option>
+                </select>
+                <select name="statusId">
+                    <option value="">All statuses</option>
+                    <option th:each="status : ${statuses}" th:value="${status.id}" th:text="${status.label}"
+                            th:selected="${filters.statusId != '' and filters.statusId == #strings.toString(status.id)}"></option>
+                </select>
+                <button type="submit" class="primary-button">Search</button>
+                <a href="/incidents" class="secondary-button">Clear</a>
+            </form>
 
 
             <!-- INCIDENT TABLE -->
@@ -126,6 +146,7 @@
                                 <th>SEVERITY</th>
                                 <th>STATUS</th>
                                 <th>DETECTED AT</th>
+                                <th>ACTIONS</th>
                             </tr>
                         </thead>
 
@@ -133,7 +154,7 @@
 
                             <!-- EMPTY STATE -->
                             <tr th:if="${#lists.isEmpty(incidents)}">
-                                <td colspan="8" class="empty-state">
+                                <td colspan="9" class="empty-state">
                                     <div class="empty-icon">▦</div>
 
                                     <strong>No incidents found</strong>
@@ -163,12 +184,12 @@
                                     UNAUTHORIZED_ACCESS
                                 </td>
 
-                                <td th:text="'System #' + ${incident.systemId}">
-                                    System #1
+                                <td th:text="${incident.systemName}">
+                                    System
                                 </td>
 
-                                <td th:text="${incident.assignedTo == null ? 'Unassigned' : 'Analyst #' + incident.assignedTo}">
-                                    Analyst #2
+                                <td th:text="${incident.assignedName == null ? 'Unassigned' : incident.assignedName}">
+                                    Analyst
                                 </td>
 
                                 <td>
@@ -181,14 +202,23 @@
 
                                 <td>
                                     <span
-                                        th:class="${incident.statusId == 1 ? 'badge status-open' : (incident.statusId == 2 ? 'badge status-investigating' : 'badge status-resolved')}"
-                                        th:text="${incident.statusId == 1 ? 'Open' : (incident.statusId == 2 ? 'Investigating' : 'Resolved')}">
+                                        th:class="${incident.statusName == 'Open' ? 'badge status-open' : (incident.statusName == 'Investigating' ? 'badge status-investigating' : 'badge status-resolved')}"
+                                        th:text="${incident.statusName}">
                                         Open
                                     </span>
                                 </td>
 
                                 <td th:text="${incident.detectedAt}">
                                     Date
+                                </td>
+                                <td class="row-actions">
+                                    <a th:href="@{/incidents/{id}/edit(id=${incident.incidentId})}">Edit</a>
+                                    <a th:href="@{/incidents/{id}/history(id=${incident.incidentId})}">History</a>
+                                    <form th:action="@{/incidents/{id}/delete(id=${incident.incidentId})}" method="post"
+                                          th:data-confirm="${'Delete incident #' + incident.incidentId + '?'}"
+                                          onsubmit="return confirm(this.dataset.confirm);">
+                                        <button type="submit" class="link-danger">Delete</button>
+                                    </form>
                                 </td>
 
                             </tr>
