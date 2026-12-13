@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CyberDesk | Security Operations</title>
-    <link rel="stylesheets" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
 </head>
 
 <body>
@@ -31,12 +31,10 @@
                 Dashboard
             </a>
 
-            <span class="nav-item disabled">
-                <span class="nav-icon">◈</span>
-                Incidents
-                <small>SOON</small>
-            </span>
-
+          <a href="/incidents" class="nav-item">
+    <span class="nav-icon">◈</span>
+    Incidents
+</a>
             <span class="nav-item disabled">
                 <span class="nav-icon">▣</span>
                 Systems
@@ -86,12 +84,9 @@
                         Monitor and manage your organization's security incidents.
                     </p>
                 </div>
-
-                <button class="primary-button" disabled>
-                    + New Incident
-                </button>
-            </div>
-
+<a href="/incidents/new" class="primary-button">
+    + New Incident
+</a>
 
             <!-- STATISTICS -->
             <section class="stats-grid">

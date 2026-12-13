@@ -543,3 +543,221 @@ td {
         flex-wrap: wrap;
     }
 }
+
+
+/* =====================================
+   INCIDENT MANAGEMENT
+===================================== */
+
+.record-count {
+    color: #64748B;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.incident-id {
+    color: #2563EB;
+    font-weight: 650;
+}
+
+.incident-title {
+    font-weight: 600;
+    color: #172033;
+}
+
+/* Severity indicators */
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.severity-critical {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.severity-high {
+    background: #FFEDD5;
+    color: #C2410C;
+}
+
+.severity-medium {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.severity-low {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+/* Incident status indicators */
+
+.status-open {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.status-investigating {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.status-resolved {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+/* Incident table */
+
+.table-wrapper tbody tr:not(:first-child):hover {
+    background: #F8FAFC;
+}
+
+.table-wrapper td {
+    padding: 16px 18px;
+    font-size: 12px;
+}
+
+
+/* =====================================
+   INCIDENT REGISTRATION FORM
+===================================== */
+
+.form-panel {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    overflow: hidden;
+    max-width: 950px;
+}
+
+.form-panel-header {
+    padding: 22px 25px;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.form-panel-header h2 {
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.form-panel-header p {
+    color: #64748B;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 23px 20px;
+    padding: 26px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    color: #334155;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 12px;
+    background: #FFFFFF;
+    color: #172033;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 2px #DBEAFE;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.6;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #94A3B8;
+}
+
+.form-actions {
+    padding: 19px 26px;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+.back-button,
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.form-error {
+    margin: 20px 26px 0;
+    padding: 12px 14px;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    background: #FEF2F2;
+    color: #B91C1C;
+    font-size: 12px;
+}
+
+.notice-success {
+    margin-bottom: 20px;
+    padding: 13px 16px;
+    border: 1px solid #BBF7D0;
+    border-radius: 6px;
+    background: #F0FDF4;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .form-actions {
+        padding: 16px 18px;
+    }
+}
