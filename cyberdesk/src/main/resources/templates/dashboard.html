@@ -85,6 +85,7 @@
 <a href="/incidents/new" class="primary-button">
     + New Incident
 </a>
+            </div>
 
             <!-- STATISTICS -->
             <section class="stats-grid">
@@ -146,7 +147,7 @@
 
                     <table>
                         <thead>
-                            <tr th:if="${#lists.isEmpty(recentIncidents)}">
+                            <tr>
                                 <th>INCIDENT ID</th>
                                 <th>INCIDENT</th>
                                 <th>AFFECTED SYSTEM</th>
@@ -154,18 +155,10 @@
                                 <th>STATUS</th>
                                 <th>DETECTED</th>
                             </tr>
-                            <tr th:each="incident : ${recentIncidents}">
-                                <td class="incident-id" th:text="'#' + ${incident.incidentId}">#1</td>
-                                <td class="incident-title" th:text="${incident.title}">Incident</td>
-                                <td th:text="${incident.systemName}">System</td>
-                                <td><span th:class="${'badge severity-' + #strings.toLowerCase(incident.severity)}" th:text="${incident.severity}">HIGH</span></td>
-                                <td><span th:text="${incident.statusName}" th:class="${incident.statusName == 'Open' ? 'badge status-open' : (incident.statusName == 'Investigating' ? 'badge status-investigating' : 'badge status-resolved')}">Open</span></td>
-                                <td th:text="${incident.detectedAt}">Date</td>
-                            </tr>
                         </thead>
 
                         <tbody>
-                            <tr>
+                            <tr th:if="${#lists.isEmpty(recentIncidents)}">
                                 <td colspan="6" class="empty-state">
                                     <div class="empty-icon">▦</div>
                                     <strong>No incidents to display</strong>
@@ -174,6 +167,14 @@
                                         once they are registered.
                                     </p>
                                 </td>
+                            </tr>
+                            <tr th:each="incident : ${recentIncidents}">
+                                <td class="incident-id" th:text="'#' + ${incident.incidentId}">#1</td>
+                                <td class="incident-title" th:text="${incident.title}">Incident</td>
+                                <td th:text="${incident.systemName}">System</td>
+                                <td><span th:class="${'badge severity-' + #strings.toLowerCase(incident.severity)}" th:text="${incident.severity}">HIGH</span></td>
+                                <td><span th:text="${incident.statusName}" th:class="${incident.statusName == 'Open' ? 'badge status-open' : (incident.statusName == 'Investigating' ? 'badge status-investigating' : 'badge status-resolved')}">Open</span></td>
+                                <td th:text="${incident.detectedAt}">Date</td>
                             </tr>
                         </tbody>
                     </table>
@@ -216,7 +217,7 @@
                     </p>
                 </div>
 
-                <span class="integration-badge">Integration in progress</span>
+                <span class="integration-badge">Database connected</span>
             </section>
 
         </section>
